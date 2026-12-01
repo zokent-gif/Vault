@@ -15,7 +15,8 @@ const I = {
   del: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
   gen: "M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
   cloud: "M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z",
-  out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"
+  out: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z",
+  dl: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"
 };
 const ic = n => `<svg viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
 const GOOGLE = `<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
@@ -42,6 +43,7 @@ async function copy(t) {
 const configured = !String(supabaseConfig.url).includes("PASTE");
 const sb = configured ? createClient(supabaseConfig.url, supabaseConfig.anonKey) : null;
 const providers = supabaseConfig.providers || ["email"];
+const apkVisible = () => !!supabaseConfig.apkUrl && !window.Capacitor && !/; wv\)|iPhone|iPad|iPod/i.test(navigator.userAgent) && !matchMedia("(display-mode: standalone)").matches;
 
 let user = null, ready = false, blob = null, key = null, salt = null, vault = null, loadErr = false;
 let q = "", open = null, armed = null, editing = null, timer = null, authBusy = false;
@@ -118,6 +120,7 @@ function signInView() {
   <label class="tf"><span>Пароль аккаунта</span><div class="in"><input id="pw" type="password" autocomplete="current-password"></div></label>` : ""}
   <div class="err" id="aerr"></div>
   ${e ? `<div class="acts" style="padding:0"><button class="btn tonal" style="flex:1;padding:0 8px" data-a="signup">Создать</button><button class="btn fill" style="flex:1;padding:0 8px" data-a="emlogin">Войти</button></div>` : ""}
+  ${apkVisible() ? `<a class="btn tonal" href="${esc(supabaseConfig.apkUrl)}" style="margin-top:16px;width:100%;text-decoration:none">${ic("dl")}Скачать APK для Android</a>` : ""}
   </div></div>`;
 }
 function lockView() {
@@ -155,6 +158,7 @@ async function unlock() {
 function mainView() {
   return `<div class="top"><div class="row"><div style="flex:1"><h1>Сейф паролей</h1>
   <div class="sub">${ic("cloud")}${esc(user.email || "Аккаунт")}</div></div>
+  ${apkVisible() ? `<a class="ib" href="${esc(supabaseConfig.apkUrl)}" aria-label="Скачать APK для Android">${ic("dl")}</a>` : ""}
   <button class="ib" data-a="lock" aria-label="Заблокировать">${ic("lock")}</button>
   <button class="ib" data-a="signout" aria-label="Выйти из аккаунта">${ic("out")}</button></div>
   <label class="search">${ic("search")}<input id="q" placeholder="Поиск паролей" value="${esc(q)}"></label></div>
